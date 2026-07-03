@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompaña - Panel Familiar Profesional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media'
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 min-h-screen font-sans transition-colors duration-300">
+
+    <!-- MENÚ LATERAL (DRAWER) -->
+    <div id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white dark:bg-slate-800 shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-gray-100 dark:border-slate-700">
+        <div class="p-6 flex flex-col h-full justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-heartbeat text-blue-600 dark:text-blue-400 text-2xl"></i>
+                        <span class="text-xl font-black text-gray-800 dark:text-white">Acompaña</span>
+                    </div>
+                    <button onclick="toggleSidebar()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <nav class="space-y-3">
+                    <button onclick="cambiarSeccion('principal')" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl font-bold transition-colors">
+                        <i class="fas fa-chart-pie w-5"></i> Panel de Control
+                    </button>
+                    <button onclick="cambiarSeccion('alarmas')" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl font-bold transition-colors">
+                        <i class="fas fa-clock w-5"></i> Configurar Alarmas
+                    </button>
+                </nav>
+            </div>
+
+            <div>
+                <div class="border-t border-gray-100 dark:border-slate-700 pt-4 mb-4">
+                    <p class="text-xs text-gray-400 font-medium">CONECTADO COMO:</p>
+                    <p id="menu-usuario-nombre" class="text-sm font-black text-gray-700 dark:text-slate-200">Cargando...</p>
+                </div>
+                <button onclick="cerrarSesionCompleta()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:text-red-400 font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión App
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE LOGIN / ENLACE -->
+    <div id="pantalla-login" class="fixed inset-0 bg-gray-100 dark:bg-slate-900 z-40 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-[32px] shadow-xl p-8 border border-gray-100 dark:border-slate-700">
+            <div class="text-center mb-6">
+                <div class="inline-flex p-3 bg-blue-50 dark:bg-blue-950/30 rounded-2xl mb-3">
+                    <i class="fas fa-user-shield text-blue-600 dark:text-blue-400 text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-gray-800 dark:text-white">Configuración del Familiar</h2>
+                <p class="text-sm text-gray-400 dark:text-slate-400 mt-1">Ingresá tus datos para empezar el monitoreo.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">Tu Nombre (Cuidador)</label>
+                    <input type="text" id="input-nombre" placeholder="Ej: Gonzalo Amancich" class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-xl focus:outline-none focus:border-blue-500 font-medium dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">Código de Enlace del Abuelo</label>
+                    <input type="text" id="input-codigo" placeholder="Ej: M-9872" class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-xl focus:outline-none focus:border-blue-500 font-mono font-bold uppercase tracking-widest text-center text-xl dark:text-white">
+                </div>
+                <button onclick="guardarLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-md active:scale-95 mt-2">
+                    VINCULAR DISPOSITIVO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE LA APLICACIÓN PRINCIPAL -->
+    <div class="max-w-md mx-auto p-4 pb-24">
+        
+        <!-- BARRA SUPERIOR -->
+        <header class="flex items-center justify-between my-4">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="w-10 h-10 bg-white dark:bg-slate-800 rounded-xl shadow-sm flex items-center justify-center border border-gray-100 dark:border-slate-700 active:scale-95 transition-transform">
+                    <i class="fas fa-bars text-gray-600 dark:text-slate-300"></i>
+                </button>
+                <div>
+                    <h1 class="text-xl font-black text-gray-800 dark:text-white">Acompaña</h1>
+                    <p id="txt-saludo" class="text-xs text-gray-400 font-medium">Monitoreando de forma segura</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-900">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span class="text-[11px] font-black font-mono text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Enlazado</span>
+            </div>
+        </header>
+
+        <!-- PANELES DE SECCIONES INTERCAMBIABLES -->
+        
+        <!-- SECCIÓN 1: PANEL PRINCIPAL -->
+        <div id="seccion-principal" class="space-y-5">
+            <!-- ALERTA CRÍTICA SOS -->
+            <div id="alerta-sos" class="hidden bg-red-500 text-white rounded-2xl p-4 shadow-lg border border-red-600 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 font-black tracking-wide">
+                        <i class="fas fa-exclamation-triangle animate-bounce"></i>
+                        <span>¡ALERTA SOS ACTIVA DE MARÍA!</span>
+                    </div>
+                    <span id="hora-sos" class="text-xs font-mono bg-red-700 px-2 py-0.5 rounded-full">--:--</span>
+                </div>
+                <button id="btn-atender-sos" onclick="atenderSOS()" class="w-full bg-white text-red-600 font-black py-2.5 rounded-xl shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-sm">
+                    ENTENDIDO, ESTOY EN CAMINO / LLAMANDO
+                </button>
+            </div>
+
+            <!-- MONITOREO EN TIEMPO REAL -->
+            <div class="bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-gray-100 dark:border-slate-700">
+                <h3 class="text-xs font-black text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <i class="fas fa-eye text-blue-500"></i> Último Estado Reportado
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 dark:bg-slate-700/50 p-4 rounded-2xl border border-gray-100 dark:border-slate-700">
+                        <p class="text-xs text-gray-400 font-bold mb-1">Medicamentos</p>
+                        <p id="estado-medicacion" class="text-sm font-black text-gray-700 dark:text-slate-200">Sin reportes hoy</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-slate-700/50 p-4 rounded-2xl border border-gray-100 dark:border-slate-700">
+                        <p class="text-xs text-gray-400 font-bold mb-1">Estado de Ánimo</p>
+                        <p id="estado-animo" class="text-sm font-black text-gray-700 dark:text-slate-200">Sin reportes</p>
+                    </div>
+                </div>
+                <div class="mt-3 text-right">
+                    <span class="text-[10px] font-mono text-gray-400">Actualizado: <span id="hora-actualizacion">--:--</span></span>
+                </div>
+            </div>
+
+            <!-- HISTORIAL COMPLETO DE EVENTOS -->
+            <div class="bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-gray-100 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xs font-black text-gray-400 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fas fa-history text-indigo-500"></i> Historial del Día
+                    </h3>
+                    <button onclick="copiarReporteMedico()" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                        <i class="fas fa-copy"></i> Copiar Reporte Médico
+                    </button>
+                </div>
+
+                <div id="lista-historial" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <p class="text-center text-sm text-gray-400 py-4">No se registraron movimientos en el día.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: CONFIGURACIÓN DE ALARMAS -->
+        <div id="seccion-alarmas" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-800 rounded-[28px] p-6 shadow-sm border border-gray-100 dark:border-slate-700">
+                <h3 class="text-lg font-black text-gray-800 dark:text-white mb-2 flex items-center gap-2">
+                    <i class="fas fa-bell text-amber-500"></i> Horarios de Medicación
+                </h3>
+                <p class="text-xs text-gray-400 mb-6">Definí las alertas horarias para que le suenen al adulto mayor en la aplicación.</p>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-slate-700/30 p-3 rounded-xl">
+                        <span class="font-bold text-sm text-gray-700 dark:text-slate-300">🌅 Alarma Mañana</span>
+                        <input type="time" id="alarm-manana" class="bg-white dark:bg-slate-700 p-2 border rounded-lg font-mono font-bold" onchange="guardarHorarioAlarma('manana', this.value)">
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-slate-700/30 p-3 rounded-xl">
+                        <span class="font-bold text-sm text-gray-700 dark:text-slate-300">☀️ Alarma Almuerzo</span>
+                        <input type="time" id="alarm-almuerzo" class="bg-white dark:bg-slate-700 p-2 border rounded-lg font-mono font-bold" onchange="guardarHorarioAlarma('almuerzo', this.value)">
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-slate-700/30 p-3 rounded-xl">
+                        <span class="font-bold text-sm text-gray-700 dark:text-slate-300">🌇 Alarma Tarde</span>
+                        <input type="time" id="alarm-tarde" class="bg-white dark:bg-slate-700 p-2 border rounded-lg font-mono font-bold" onchange="guardarHorarioAlarma('tarde', this.value)">
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-slate-700/30 p-3 rounded-xl">
+                        <span class="font-bold text-sm text-gray-700 dark:text-slate-300">🌙 Alarma Noche</span>
+                        <input type="time" id="alarm-noche" class="bg-white dark:bg-slate-700 p-2 border rounded-lg font-mono font-bold" onchange="guardarHorarioAlarma('noche', this.value)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONTROL DE LOGIN ---
+        function verificarSesion() {
+            const codigo = localStorage.getItem('codigo_vinculacion');
+            const nombre = localStorage.getItem('usuario_nombre');
+            
+            if (codigo === "M-9872" && nombre) {
+                document.getElementById('pantalla-login').classList.add('hidden');
+                document.getElementById('txt-saludo').innerText = `Hola ${nombre}, cuidando con amor.`;
+                document.getElementById('menu-usuario-nombre').innerText = nombre;
+                cargarHorariosAlarmas();
+                renderizarHistorial();
+            } else {
+                document.getElementById('pantalla-login').classList.remove('hidden');
+            }
+        }
+
+        function guardarLogin() {
+            const nombre = document.getElementById('input-nombre').value.trim();
+            const codigo = document.getElementById('input-codigo').value.trim().toUpperCase();
+
+            if (!nombre || !codigo) {
+                alert('Por favor, completa todos los campos.');
+                return;
+            }
+            if (codigo !== "M-9872") {
+                alert('Código de enlace inválido.');
+                return;
+            }
+
+            localStorage.setItem('usuario_nombre', nombre);
+            localStorage.setItem('codigo_vinculacion', codigo);
+            verificarSesion();
+        }
+
+        function cerrarSesionCompleta() {
+            localStorage.clear();
+            window.location.reload();
+        }
+
+        // --- SISTEMA DE NAVEGACIÓN Y SIDEBAR ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        function cambiarSeccion(seccion) {
+            document.getElementById('seccion-principal').classList.add('hidden');
+            document.getElementById('seccion-alarmas').classList.add('hidden');
+            
+            if (seccion === 'principal') document.getElementById('seccion-principal').classList.remove('hidden');
+            if (seccion === 'alarmas') document.getElementById('seccion-alarmas').classList.remove('hidden');
+            
+            toggleSidebar();
+        }
+
+        // --- SISTEMA DE HISTORIAL ACUMULATIVO Y MONITOR ---
+        function agregarAlHistorial(texto, iconoClass, colorClass) {
+            let historial = JSON.parse(localStorage.getItem('historial_medico')) || [];
+            const nuevoEvento = {
+                id: Date.now(),
+                texto: texto,
+                hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                icono: iconoClass,
+                color: colorClass
+            };
+            historial.unshift(nuevoEvento);
+            localStorage.setItem('historial_medico', JSON.stringify(historial));
+            renderizarHistorial();
+        }
+
+        function renderizarHistorial() {
+            const lista = document.getElementById('lista-historial');
+            const historial = JSON.parse(localStorage.getItem('historial_medico')) || [];
+
+            if (historial.length === 0) {
+                lista.innerHTML = `<p class="text-center text-sm text-gray-400 py-4">No se registraron movimientos en el día.</p>`;
+                return;
+            }
+
+            lista.innerHTML = historial.map(ev => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-700/40 rounded-xl border border-gray-100 dark:border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <span class="${ev.color}"><i class="${ev.icono}"></i></span>
+                        <span class="text-xs font-bold text-gray-700 dark:text-slate-300">${ev.texto}</span>
+                    </div>
+                    <span class="text-[11px] font-mono font-bold text-gray-400">${ev.hora}</span>
+                </div>
+            `).join('');
+        }
+
+        // --- COPIAR REPORTE CLÍNICO ---
+        function copiarReporteMedico() {
+            const historial = JSON.parse(localStorage.getItem('historial_medico')) || [];
+            if(historial.length === 0) {
+                alert("No hay eventos registrados para armar el reporte hoy.");
+                return;
+            }
+
+            const fechaHoy = new Date().toLocaleDateString();
+            let textoReporte = `📋 *REPORTE MÉDICO DIARIO - ACOMPAÑA*\n📅 Fecha: ${fechaHoy}\n----------------------------------\n`;
+            
+            historial.forEach(ev => {
+                textoReporte += `• [${ev.hora}] ${ev.texto}\n`;
+            });
+            
+            textoReporte += `----------------------------------\nGenerado automáticamente desde la app Acompaña.`;
+
+            navigator.clipboard.writeText(textoReporte).then(() => {
+                alert("¡Reporte copiado al portapapeles! Listo para pegar en WhatsApp.");
+            }).catch(err => {
+                console.error("Error al copiar: ", err);
+            });
+        }
+
+        // --- ALARMAS ALMACENAMIENTO ---
+        function guardarHorarioAlarma(id, valor) {
+            localStorage.setItem(`alarma_${id}`, valor);
+        }
+
+        function cargarHorariosAlarmas() {
+            document.getElementById('alarm-manana').value = localStorage.getItem('alarma_manana') || '08:00';
+            document.getElementById('alarm-almuerzo').value = localStorage.getItem('alarma_almuerzo') || '12:30';
+            document.getElementById('alarm-tarde').value = localStorage.getItem('alarma_tarde') || '17:00';
+            document.getElementById('alarm-noche').value = localStorage.getItem('alarma_noche') || '21:30';
+        }
+
+        // --- ESCUCHA DE EVENTOS EN TIEMPO REAL ---
+        function chequearActualizacionesAbuelo() {
+            const notiStr = localStorage.getItem('nueva_notificacion');
+            if (notiStr) {
+                const noti = JSON.parse(notiStr);
+                
+                if (noti.tipo === 'med') {
+                    document.getElementById('estado-medicacion').innerText = noti.cuerpo;
+                    agregarAlHistorial(noti.cuerpo, "fas fa-pills", "text-emerald-500");
+                }
+                if (noti.tipo === 'animo') {
+                    document.getElementById('estado-animo').innerText = noti.cuerpo.split(': ')[1];
+                    agregarAlHistorial(noti.cuerpo, "fas fa-smile", "text-blue-500");
+                }
+                
+                document.getElementById('hora-actualizacion').innerText = noti.hora;
+                localStorage.removeItem('nueva_notificacion');
+            }
+
+            const sosActive = localStorage.getItem('sos_active');
+            const sosBox = document.getElementById('alerta-sos');
+            if (sosActive === 'true' && !localStorage.getItem('sos_respondido_por')) {
+                sosBox.classList.remove('hidden');
+                document.getElementById('hora-sos').innerText = localStorage.getItem('ultimaActualizacion') || '--:--';
+            } else {
+                sosBox.classList.add('hidden');
+            }
+        }
+
+        function atenderSOS() {
+            const cuidador = localStorage.getItem('usuario_nombre') || 'Familiar';
+            localStorage.setItem('sos_respondido_por', cuidador);
+            agregarAlHistorial(`SOS atendido por ${cuidador}`, "fas fa-shield-alt", "text-emerald-500");
+            document.getElementById('alerta-sos').classList.add('hidden');
+        }
+
+        // --- REGISTRO DEL SERVICE WORKER NATIVO ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').then(function() {
+                    if (Notification.permission !== "granted") {
+                        Notification.requestPermission();
+                    }
+                }).catch(function(err) {
+                    console.log('Service Worker falló o requiere HTTPS:', err);
+                });
+            });
+        }
+
+        window.onload = function() {
+            verificarSesion();
+            setInterval(chequearActualizacionesAbuelo, 1000);
+        };
+    </script>
+</body>
+</html>

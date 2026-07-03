@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompaña - Vista Familiar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-[#eef7ff] min-h-screen flex justify-center items-start p-4">
+
+    <div class="w-full max-w-md bg-white rounded-[40px] shadow-sm p-6 min-h-[800px] flex flex-col items-center">
+        
+        <div class="flex items-center gap-2 mt-4 mb-6">
+            <i class="fas fa-check-circle text-[#3b82f6] text-3xl"></i>
+            <h1 class="text-3xl font-extrabold text-[#1e3a8a]">Acompaña</h1>
+        </div>
+
+        <button class="w-full bg-[#1e3a8a] text-white rounded-full py-3 px-5 flex justify-between items-center text-sm font-medium mb-8 hover:bg-[#152a61] transition-colors">
+            <span>Tu familia eligió que le avises hoy</span>
+            <i class="fas fa-chevron-right text-xs"></i>
+        </button>
+
+        <div class="w-full flex items-center gap-4 mb-8 px-2">
+            <div class="w-20 h-20 bg-[#ef4444] rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-sm">
+                MG
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-[#1e3a8a]">María Gómez</h2>
+                <p class="text-sm text-gray-400 font-medium">Activa desde las 8:10</p>
+            </div>
+        </div>
+
+        <div class="w-full bg-[#f0f7ff] rounded-[24px] p-5 mb-8 flex flex-col items-center justify-center">
+            <div class="flex w-full justify-around items-center mb-3">
+                
+                <div class="flex items-center gap-2 text-[#10b981] font-semibold">
+                    <i class="fas fa-pills"></i> 
+                    <span id="txt-medicacion">Medicación</span>
+                </div>
+                
+                <div id="contenedor-animo" class="flex items-center gap-2 text-[#3b82f6] font-semibold">
+                    <i id="icono-animo" class="far fa-smile"></i>
+                    <span id="txt-animo">Bien</span>
+                </div>
+
+            </div>
+            
+            <p class="text-xs text-gray-400 flex items-center gap-1">
+                <i class="far fa-clock"></i> <span id="txt-tiempo">Respondió hace 10 min</span>
+            </p>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-4 mb-6">
+            
+            <button class="bg-[#f8faff] p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 border border-gray-50 hover:bg-[#f0f4ff] transition-all group">
+                <i class="fas fa-phone-alt text-[#1e3a8a] text-2xl group-hover:scale-110 transition-transform"></i>
+                <span class="font-bold text-[#1e3a8a] text-base">Llamar</span>
+            </button>
+
+            <button class="bg-[#f8faff] p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 border border-gray-50 hover:bg-[#f0f4ff] transition-all group">
+                <i class="fas fa-video text-[#1e3a8a] text-2xl group-hover:scale-110 transition-transform"></i>
+                <span class="font-bold text-[#1e3a8a] text-base text-center leading-tight">Video<br>comanda</span>
+            </button>
+
+            <button class="bg-[#f8faff] p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 border border-gray-50 hover:bg-[#f0f4ff] transition-all group">
+                <i class="fas fa-map-marker-alt text-[#1e3a8a] text-2xl group-hover:scale-110 transition-transform"></i>
+                <span class="font-bold text-[#1e3a8a] text-base">Ubicación</span>
+            </button>
+
+            <button class="bg-[#f8faff] p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 border border-gray-50 hover:bg-[#f0f4ff] transition-all group">
+                <i class="fas fa-comment-dots text-[#1e3a8a] text-2xl group-hover:scale-110 transition-transform"></i>
+                <span class="font-bold text-[#1e3a8a] text-base">Mensajes</span>
+            </button>
+
+        </div>
+
+    </div> <script>
+        function actualizarPantallaFamiliar() {
+            const medicacion = localStorage.getItem('medicacion');
+            const animo = localStorage.getItem('animo');
+            const tiempo = localStorage.getItem('ultimaActualizacion');
+
+            if (medicacion) {
+                const txtMedicacion = document.getElementById('txt-medicacion');
+                if(medicacion === 'Tomada') {
+                    txtMedicacion.innerText = 'Medicación Tomada';
+                    txtMedicacion.parentElement.className = "flex items-center gap-2 text-[#10b981] font-semibold";
+                } else {
+                    txtMedicacion.innerText = 'Pendiente';
+                    txtMedicacion.parentElement.className = "flex items-center gap-2 text-gray-400 font-semibold";
+                }
+            }
+
+            if (animo) {
+                const txtAnimo = document.getElementById('txt-animo');
+                const iconoAnimo = document.getElementById('icono-animo');
+                const contenedorAnimo = document.getElementById('contenedor-animo');
+
+                if (animo === 'Bien') {
+                    txtAnimo.innerText = 'Bien';
+                    iconoAnimo.className = 'far fa-smile';
+                    contenedorAnimo.className = 'flex items-center gap-2 text-[#3b82f6] font-semibold';
+                } else if (animo === 'Mal') {
+                    txtAnimo.innerText = 'No está bien';
+                    iconoAnimo.className = 'far fa-frown';
+                    contenedorAnimo.className = 'flex items-center gap-2 text-[#f97316] font-semibold';
+                }
+            }
+
+            if (tiempo) {
+                document.getElementById('txt-tiempo').innerText = 'Respondió a las ' + tiempo;
+            }
+        }
+
+        // Monitoreo continuo cada 1 segundo
+        actualizarPantallaFamiliar();
+        setInterval(actualizarPantallaFamiliar, 1000);
+    </script>
+
+</body>
+</html>
