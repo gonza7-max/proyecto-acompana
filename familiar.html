@@ -367,5 +367,43 @@
             setInterval(chequearActualizacionesAbuelo, 1000);
         };
     </script>
+    <!-- Cargar Firebase SDK (Módulos Web) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  // Configuración de tu proyecto en Firebase
+  // // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
+  authDomain: "proyecto-acompana.firebaseapp.com",
+  databaseURL: "https://proyecto-acompana-default-rtdb.firebaseio.com",
+  projectId: "proyecto-acompana",
+  storageBucket: "proyecto-acompana.firebasestorage.app",
+  messagingSenderId: "943104433090",
+  appId: "1:943104433090:web:323496c14ba4a65ee4545b"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+  const firebaseConfig = {
+    // Tus claves copiadas de la web de Firebase van acá
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Guardar en window para que esté accesible globalmente si lo necesitamos
+  window.db = db;
+  window.dbRef = ref;
+  window.dbSet = set;
+  window.dbOnValue = onValue;
+</script>
 </body>
 </html>
