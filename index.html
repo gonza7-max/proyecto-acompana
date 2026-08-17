@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
     <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e3a8a">
+    <meta name="theme-color" content="#1e3a8a">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acompaña - Vista Adulto Mayor Profesional</title>
+    <title>Acompaña - Vista Adulto Mayor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -14,11 +14,7 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-[#eef7ff] dark:bg-slate-900 min-h-screen flex flex-col justify-center items-center p-4 transition-colors duration-300 font-sans">
-
-    <div class="mb-2 text-xs text-gray-400 font-mono">
-        <a href="familiar.html" class="underline hover:text-blue-600 dark:hover:text-blue-400">Ir a Vista Familiar ➡️</a>
-    </div>
+<body class="bg-[#eef7ff] dark:bg-slate-900 h-screen overflow-hidden flex flex-col justify-center items-center p-2 transition-colors duration-300 font-sans">
 
     <!-- PANTALLA DE BIENVENIDA Y GENERACIÓN DE CÓDIGO (Oculta si ya está enlazado) -->
     <div id="pantalla-enlace-abuelo" class="fixed inset-0 bg-[#eef7ff] dark:bg-slate-900 z-50 flex items-center justify-center p-4">
@@ -49,65 +45,61 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL: PANTALLA DEL ABUELO (Limpia de anuncios molestos) -->
-    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-[40px] shadow-sm p-6 min-h-[800px] flex flex-col items-center justify-between relative overflow-hidden border border-transparent dark:border-slate-700 transition-colors duration-300">
+    <!-- CONTENEDOR PRINCIPAL: PANTALLA DEL ABUELO (COMPACTO SIN SCROLL) -->
+    <div class="w-full max-w-md h-full max-h-screen bg-white dark:bg-slate-800 rounded-3xl shadow-sm p-4 flex flex-col justify-between items-center relative overflow-hidden border border-transparent dark:border-slate-700 transition-colors duration-300">
         
-        <!-- Encabezado con Saludo Dinámico -->
-        <div class="w-full text-center mt-6">
-            <h1 class="text-3xl font-extrabold text-[#1e3a8a] dark:text-blue-400 mb-1">¡Hola María! 👋</h1>
-            <p class="text-lg text-gray-500 dark:text-slate-400 font-medium">¿Cómo va tu día hoy?</p>
+        <!-- Header: Saludo compacto -->
+        <div class="w-full text-center mt-1">
+            <h1 class="text-2xl font-black text-[#1e3a8a] dark:text-blue-400">¡Hola María! 👋</h1>
+            <p class="text-xs text-gray-500 dark:text-slate-400 font-medium">¿Cómo va tu día hoy?</p>
         </div>
 
-        <!-- SECCIÓN PRINCIPAL: BOTÓN DE MEDICACIÓN -->
-        <div class="w-full my-6">
-            <button id="btn-med-abuela" onclick="marcarMedicacion()" class="w-full bg-[#10b981] text-white rounded-[32px] p-8 flex flex-col items-center justify-center gap-4 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all">
-                <i class="fas fa-pills text-5xl"></i>
-                <span id="txt-med-abuela" class="text-2xl font-black tracking-wide text-center">YA TOMÉ MI MEDICACIÓN</span>
+        <!-- Botón Medicación (Principal) -->
+        <div class="w-full">
+            <button id="btn-med-abuela" onclick="marcarMedicacion()" class="w-full bg-[#10b981] text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all">
+                <i class="fas fa-pills text-3xl"></i>
+                <span id="txt-med-abuela" class="text-lg font-black tracking-wide text-center">YA TOMÉ MI MEDICACIÓN</span>
             </button>
         </div>
 
-        <!-- SECCIÓN: CÓMO ME SIENTO -->
-        <div class="w-full mb-6">
-            <p class="text-center text-gray-600 dark:text-slate-300 font-bold mb-3 text-lg">Contale a tu familia cómo te sentís:</p>
-            <div class="grid grid-cols-2 gap-4">
-                
-                <button onclick="cambiarAnimo('Bien')" class="bg-[#f0f9ff] dark:bg-slate-700 border-2 border-[#3b82f6] rounded-[24px] p-5 flex flex-col items-center gap-2 active:bg-[#dbeafe] dark:active:bg-slate-600 transition-colors">
-                    <span class="text-4xl">😊</span>
-                    <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-lg">Me siento bien</span>
+        <!-- Estado de Ánimo -->
+        <div class="w-full">
+            <p class="text-center text-gray-600 dark:text-slate-300 font-bold mb-2 text-sm">Contale a tu familia cómo te sentís:</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="cambiarAnimo('Bien')" class="bg-[#f0f9ff] dark:bg-slate-700 border-2 border-[#3b82f6] rounded-xl p-3 flex flex-col items-center gap-1 active:bg-[#dbeafe] dark:active:bg-slate-600 transition-colors">
+                    <span class="text-3xl">😊</span>
+                    <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-sm">Me siento bien</span>
                 </button>
 
-                <button onclick="cambiarAnimo('Mal')" class="bg-[#fff7ed] dark:bg-slate-700 border-2 border-[#f97316] rounded-[24px] p-5 flex flex-col items-center gap-2 active:bg-[#ffedd5] dark:active:bg-slate-600 transition-colors">
-                    <span class="text-4xl">🤢</span>
-                    <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-lg text-center leading-tight">No me<br>siento bien</span>
+                <button onclick="cambiarAnimo('Mal')" class="bg-[#fff7ed] dark:bg-slate-700 border-2 border-[#f97316] rounded-xl p-3 flex flex-col items-center gap-1 active:bg-[#ffedd5] dark:active:bg-slate-600 transition-colors">
+                    <span class="text-3xl">🤢</span>
+                    <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-sm text-center leading-tight">No me siento bien</span>
                 </button>
-
             </div>
         </div>
 
-        <!-- SECCIÓN DE CONTACTO RÁPIDO -->
-        <div class="w-full grid grid-cols-2 gap-4 mb-6">
-            
-            <a href="tel:123456789" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 active:bg-gray-100 dark:active:bg-slate-700 transition-colors text-center">
-                <i class="fas fa-phone-alt text-[#3b82f6] text-3xl"></i>
-                <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-base">Llamar a la familia</span>
+        <!-- Contacto Rápido -->
+        <div class="w-full grid grid-cols-2 gap-3">
+            <a href="tel:123456789" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 active:bg-gray-100 dark:active:bg-slate-700 transition-colors text-center">
+                <i class="fas fa-phone-alt text-[#3b82f6] text-xl"></i>
+                <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-xs">Llamar familia</span>
             </a>
 
-            <button onclick="simularVideollamada(true)" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-6 rounded-[24px] flex flex-col items-center justify-center gap-3 active:bg-gray-100 dark:active:bg-slate-700 transition-colors">
-                <i class="fas fa-video text-[#3b82f6] text-3xl"></i>
-                <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-base">Videollamada</span>
-            </button>
-
-        </div>
-
-        <!-- BOTÓN DE EMERGENCIA / SOS -->
-        <div class="w-full mb-4">
-            <button id="btn-sos-abuela" onclick="activarSOS()" class="w-full bg-[#ef4444] text-white rounded-full py-5 px-6 flex items-center justify-center gap-3 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse">
-                <i id="icono-sos-abuela" class="fas fa-exclamation-triangle text-2xl"></i>
-                <span id="txt-sos-abuela" class="text-xl font-black tracking-wider">NECESITO AYUDA (SOS)</span>
+            <button onclick="simularVideollamada(true)" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 active:bg-gray-100 dark:active:bg-slate-700 transition-colors">
+                <i class="fas fa-video text-[#3b82f6] text-xl"></i>
+                <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-xs">Videollamada</span>
             </button>
         </div>
 
-        <!-- Pantalla de Simulación de Videollamada Oculta -->
+        <!-- Botón de Emergencia / SOS -->
+        <div class="w-full mb-1">
+            <button id="btn-sos-abuela" onclick="activarSOS()" class="w-full bg-[#ef4444] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse">
+                <i id="icono-sos-abuela" class="fas fa-exclamation-triangle text-xl"></i>
+                <span id="txt-sos-abuela" class="text-base font-black tracking-wider">NECESITO AYUDA (SOS)</span>
+            </button>
+        </div>
+
+        <!-- Modal Videollamada Oculta -->
         <div id="modal-video" class="hidden absolute inset-0 bg-slate-900 z-50 flex flex-col items-center justify-between p-8 text-white">
             <div class="text-center mt-10">
                 <div class="w-24 h-24 bg-blue-600 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl font-bold">FAM</div>
@@ -124,7 +116,6 @@
     <script>
         // --- CONTROL DE FLUJO DE SINCRONIZACIÓN ---
         function verificarEnlaceAbuelo() {
-            // El abuelo usa el mismo canal de base de datos local para verificar si ya fue enlazado
             const enlazado = localStorage.getItem('codigo_vinculacion');
             if (enlazado === "M-9872") {
                 document.getElementById('pantalla-enlace-abuelo').classList.add('hidden');
@@ -134,9 +125,7 @@
         }
 
         function confirmarEnlaceManual() {
-            // Forzamos el enlace local simulando que el familiar ya ingresó el código en el otro lado
             localStorage.setItem('codigo_vinculacion', "M-9872");
-            // Ponemos un usuario por defecto si no existe para que el panel no se rompa
             if(!localStorage.getItem('usuario_nombre')) {
                 localStorage.setItem('usuario_nombre', 'Familiar');
             }
@@ -145,40 +134,38 @@
 
         // --- SISTEMA DE EVENTOS Y NOTIFICACIONES ---
         function dispararNotificacion(titulo, cuerpo, tipo) {
-    const notificacion = {
-        id: Date.now(),
-        titulo: titulo,
-        cuerpo: cuerpo,
-        tipo: tipo,
-        leida: false,
-        hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-    };
-    localStorage.setItem('nueva_notificacion', JSON.stringify(notificacion));
+            const notificacion = {
+                id: Date.now(),
+                titulo: titulo,
+                cuerpo: cuerpo,
+                tipo: tipo,
+                leida: false,
+                hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            localStorage.setItem('nueva_notificacion', JSON.stringify(notificacion));
 
-    // DISPARADOR NATIVO: Si hay permiso concedido, lanza la alerta real en la barra de notificaciones del cel
-    if (Notification.permission === "granted") {
-        navigator.serviceWorker.ready.then(function(registration) {
-            registration.showNotification(titulo, {
-                body: cuerpo,
-                icon: 'https://cdn-icons-png.flaticon.com/512/2966/2966486.png',
-                vibrate: tipo === 'sos' ? [500, 200, 500] : [200, 100]
-            });
-        });
-    }
-}
-
-// Registro automático del Service Worker al cargar la app y solicitud de permisos
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').then(function(reg) {
-            console.log('Service Worker registrado con éxito para alertas nativas');
-            // Le pide permiso al usuario mayor o tutor para mostrar alertas en el sistema
-            if (Notification.permission !== "granted") {
-                Notification.requestPermission();
+            if (Notification.permission === "granted") {
+                navigator.serviceWorker.ready.then(function(registration) {
+                    registration.showNotification(titulo, {
+                        body: cuerpo,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/2966/2966486.png',
+                        vibrate: tipo === 'sos' ? [500, 200, 500] : [200, 100]
+                    });
+                });
             }
-        });
-    });
-}
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').then(function(reg) {
+                    console.log('Service Worker registrado con éxito para alertas nativas');
+                    if (Notification.permission !== "granted") {
+                        Notification.requestPermission();
+                    }
+                });
+            });
+        }
+
         function obtenerTurnoMedication() {
             const hora = new Date().getHours();
             if (hora >= 6 && hora < 12) return "la Mañana";
@@ -198,13 +185,13 @@ if ('serviceWorker' in navigator) {
 
             const btn = document.getElementById('btn-med-abuela');
             const txt = document.getElementById('txt-med-abuela');
-            btn.className = "w-full bg-gray-400 text-white rounded-[32px] p-8 flex flex-col items-center justify-center gap-4 shadow-inner cursor-not-allowed";
+            btn.className = "w-full bg-gray-400 text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-inner cursor-not-allowed";
             txt.innerText = "MEDICACIÓN REGISTRADA ✓";
             
             alert(`¡Registrado! ${textoAlerta}`);
             
             setTimeout(() => {
-                btn.className = "w-full bg-[#10b981] text-white rounded-[32px] p-8 flex flex-col items-center justify-center gap-4 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all";
+                btn.className = "w-full bg-[#10b981] text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all";
                 txt.innerText = "YA TOMÉ MI MEDICACIÓN";
             }, 10000);
         }
@@ -245,28 +232,115 @@ if ('serviceWorker' in navigator) {
 
             if (sosActive === 'true') {
                 if (respondidoPor) {
-                    btn.className = "w-full bg-[#10b981] text-white rounded-full py-5 px-6 flex items-center justify-center gap-3 shadow-lg transition-all";
-                    icono.className = "fas fa-check-circle text-2xl";
+                    btn.className = "w-full bg-[#10b981] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg transition-all";
+                    icono.className = "fas fa-check-circle text-xl";
                     txt.innerText = `RESPONDIÓ: ${respondidoPor.toUpperCase()}`;
                     btn.classList.remove('animate-pulse');
                 } else {
                     txt.innerText = "ESPERANDO FAMILIAR...";
                 }
             } else {
-                btn.className = "w-full bg-[#ef4444] text-white rounded-full py-5 px-6 flex items-center justify-center gap-3 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse";
-                icono.className = "fas fa-exclamation-triangle text-2xl";
+                btn.className = "w-full bg-[#ef4444] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse";
+                icono.className = "fas fa-exclamation-triangle text-xl";
                 txt.innerText = "NECESITO AYUDA (SOS)";
             }
         }
 
         window.onload = function() {
             verificarEnlaceAbuelo();
-            // Ejecuta una revisión periódica de si el familiar lo enlazó desde el otro lado
             setInterval(verificarEnlaceAbuelo, 2000);
             setInterval(actualizarBotonSOS, 1000);
             actualizarBotonSOS();
         };
     </script>
 
-</body>
-</html>
+    <!-- Cargar Firebase SDK (Módulos Web) -->
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
+    authDomain: "proyecto-acompana.firebaseapp.com",
+    projectId: "proyecto-acompana",
+    storageBucket: "proyecto-acompana.firebasestorage.app",
+    messagingSenderId: "943104433090",
+    appId: "1:943104433090:web:323496c14ba4a65ee4545b"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // --- FUNCIONES DE SINCRONIZACIÓN FIREBASE EN TIEMPO REAL ---
+  window.marcarMedicacion = function() {
+    const turno = obtenerTurnoMedication();
+    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    set(ref(db, 'acompana/medicacion'), {
+      tomada: true,
+      turno: turno,
+      hora: hora
+    });
+
+    const btn = document.getElementById('btn-med-abuela');
+    const txt = document.getElementById('txt-med-abuela');
+    btn.className = "w-full bg-gray-400 text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-inner cursor-not-allowed";
+    txt.innerText = "MEDICACIÓN REGISTRADA ✓";
+
+    setTimeout(() => {
+      btn.className = "w-full bg-[#10b981] text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all";
+      txt.innerText = "YA TOMÉ MI MEDICACIÓN";
+    }, 10000);
+  };
+
+  window.cambiarAnimo = function(estadoAnimo) {
+    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    set(ref(db, 'acompana/animo'), {
+      estado: estadoAnimo,
+      hora: hora
+    });
+    alert('Estado de ánimo enviado a tu familia.');
+  };
+
+  window.activarSOS = function() {
+    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    set(ref(db, 'acompana/sos'), {
+      activo: true,
+      respondidoPor: "",
+      hora: hora
+    });
+  };
+
+  window.simularVideollamada = function(mostrar) {
+    const modal = document.getElementById('modal-video');
+    if (mostrar) modal.classList.remove('hidden');
+    else modal.classList.add('hidden');
+
+    set(ref(db, 'acompana/videollamada'), {
+      activa: mostrar
+    });
+  };
+
+  // Escuchar respuesta del SOS enviada por el familiar
+  onValue(ref(db, 'acompana/sos'), (snapshot) => {
+    const data = snapshot.val();
+    const btn = document.getElementById('btn-sos-abuela');
+    const txt = document.getElementById('txt-sos-abuela');
+    const icono = document.getElementById('icono-sos-abuela');
+
+    if (data && data.activo) {
+      if (data.respondidoPor) {
+        btn.className = "w-full bg-[#10b981] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg transition-all";
+        icono.className = "fas fa-check-circle text-xl";
+        txt.innerText = `RESPONDIÓ: ${data.respondidoPor.toUpperCase()}`;
+        btn.classList.remove('animate-pulse');
+      } else {
+        txt.innerText = "ESPERANDO FAMILIAR...";
+      }
+    } else {
+      btn.className = "w-full bg-[#ef4444] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse";
+      icono.className = "fas fa-exclamation-triangle text-xl";
+      txt.innerText = "NECESITO AYUDA (SOS)";
+    }
+  });
+</script>
