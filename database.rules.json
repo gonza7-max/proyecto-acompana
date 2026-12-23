@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "familias": {
+      "$codigo": {
+        ".read": "$codigo.matches(/^[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3}$/)",
+        ".write": "$codigo.matches(/^[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3}$/)"
+      }
+    }
+  }
+}

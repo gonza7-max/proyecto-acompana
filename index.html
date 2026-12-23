@@ -32,14 +32,16 @@
             <!-- Recuadro del Código Gigante -->
             <div class="bg-emerald-50 dark:bg-emerald-950/30 border-4 border-dashed border-emerald-400 rounded-[32px] p-8 my-6">
                 <p class="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-2">Tu Código de Enlace</p>
-                <p class="text-5xl font-black font-mono text-emerald-600 dark:text-emerald-300 tracking-wider">M-9872</p>
+                <p id="codigo-enlace" class="text-5xl font-black font-mono text-emerald-600 dark:text-emerald-300 tracking-wider">------</p>
             </div>
 
             <div class="mb-4">
-                <button onclick="confirmarEnlaceManual()" class="w-full bg-[#10b981] hover:bg-emerald-600 text-white font-black text-xl py-5 rounded-2xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-3">
-                    <i class="fas fa-phone-alt"></i> YA SE LO MOSTRÉ
-                </button>
-                <p class="text-xs text-gray-400 mt-3">Una vez enlazado, se abrirá tu pantalla de botones grandes.</p>
+                <label for="input-nombre" class="block text-left text-sm font-bold text-gray-600 dark:text-slate-300 mb-2">¿Cómo te llamás?</label>
+                <input id="input-nombre" type="text" maxlength="30" placeholder="Por ejemplo: María" class="w-full text-xl p-4 rounded-2xl border-2 border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white mb-4">
+                <p id="estado-enlace" class="text-base font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-2">
+                    <i class="fas fa-spinner fa-spin"></i> Esperando a tu familiar...
+                </p>
+                <p class="text-xs text-gray-400 mt-3">Cuando tu familiar ponga el código, se abre sola tu pantalla de botones grandes.</p>
             </div>
 
         </div>
@@ -50,7 +52,7 @@
         
         <!-- Header: Saludo compacto -->
         <div class="w-full text-center mt-1">
-            <h1 class="text-2xl font-black text-[#1e3a8a] dark:text-blue-400">¡Hola María! 👋</h1>
+            <h1 class="text-2xl font-black text-[#1e3a8a] dark:text-blue-400">¡Hola <span id="nombre-abuelo">!</span> 👋</h1>
             <p class="text-xs text-gray-500 dark:text-slate-400 font-medium">¿Cómo va tu día hoy?</p>
         </div>
 
@@ -80,7 +82,7 @@
 
         <!-- Contacto Rápido -->
         <div class="w-full grid grid-cols-2 gap-3">
-            <a href="tel:123456789" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 active:bg-gray-100 dark:active:bg-slate-700 transition-colors text-center">
+            <a id="link-llamar" href="#" class="bg-[#f8faff] dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 active:bg-gray-100 dark:active:bg-slate-700 transition-colors text-center">
                 <i class="fas fa-phone-alt text-[#3b82f6] text-xl"></i>
                 <span class="font-bold text-[#1e3a8a] dark:text-blue-300 text-xs">Llamar familia</span>
             </a>
@@ -113,60 +115,81 @@
 
     </div>
 
-    <script>
-        // --- CONTROL DE FLUJO DE SINCRONIZACIÓN ---
-        function verificarEnlaceAbuelo() {
-            const enlazado = localStorage.getItem('codigo_vinculacion');
-            if (enlazado === "M-9872") {
-                document.getElementById('pantalla-enlace-abuelo').classList.add('hidden');
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
+            authDomain: "proyecto-acompana.firebaseapp.com",
+            projectId: "proyecto-acompana",
+            storageBucket: "proyecto-acompana.firebasestorage.app",
+            messagingSenderId: "943104433090",
+            appId: "1:943104433090:web:323496c14ba4a65ee4545b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- CÓDIGO DE ENLACE ÚNICO POR PERSONA ---
+        // Sin letras que se confundan (0/O, 1/I/L) para que sea fácil de dictar.
+        const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        function generarCodigo() {
+            const bytes = new Uint32Array(6);
+            crypto.getRandomValues(bytes);
+            const c = Array.from(bytes, b => ALFABETO[b % ALFABETO.length]).join("");
+            return c.slice(0, 3) + "-" + c.slice(3);
+        }
+
+        let codigo = localStorage.getItem("acompana_codigo");
+        if (!codigo) {
+            codigo = generarCodigo();
+            localStorage.setItem("acompana_codigo", codigo);
+        }
+        const base = "familias/" + codigo;
+        const r = (sub) => ref(db, base + "/" + sub);
+        const ahora = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        document.getElementById("codigo-enlace").innerText = codigo;
+
+        // --- NOMBRE DEL ADULTO MAYOR ---
+        let nombre = localStorage.getItem("acompana_nombre") || "";
+        const inputNombre = document.getElementById("input-nombre");
+        inputNombre.value = nombre;
+        function pintarNombre() {
+            document.getElementById("nombre-abuelo").innerText = nombre ? nombre + "!" : "!";
+        }
+        pintarNombre();
+        inputNombre.addEventListener("change", () => {
+            nombre = inputNombre.value.trim().slice(0, 30);
+            localStorage.setItem("acompana_nombre", nombre);
+            update(r("perfil"), { nombre: nombre });
+            pintarNombre();
+        });
+        update(r("perfil"), { nombre: nombre, creado: Date.now() });
+
+        // --- ESPERAR A QUE EL FAMILIAR PONGA EL CÓDIGO ---
+        onValue(r("familiar"), (snap) => {
+            const fam = snap.val();
+            const pantalla = document.getElementById("pantalla-enlace-abuelo");
+            const linkLlamar = document.getElementById("link-llamar");
+            if (fam && fam.nombre) {
+                pantalla.classList.add("hidden");
+                if (fam.telefono) {
+                    linkLlamar.href = "tel:" + fam.telefono.replace(/[^0-9+]/g, "");
+                }
             } else {
-                document.getElementById('pantalla-enlace-abuelo').classList.remove('hidden');
+                pantalla.classList.remove("hidden");
+                linkLlamar.href = "#";
             }
+        });
+
+        // --- NOTIFICACIONES LOCALES ---
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js").catch(() => {});
         }
 
-        function confirmarEnlaceManual() {
-            localStorage.setItem('codigo_vinculacion', "M-9872");
-            if(!localStorage.getItem('usuario_nombre')) {
-                localStorage.setItem('usuario_nombre', 'Familiar');
-            }
-            verificarEnlaceAbuelo();
-        }
-
-        // --- SISTEMA DE EVENTOS Y NOTIFICACIONES ---
-        function dispararNotificacion(titulo, cuerpo, tipo) {
-            const notificacion = {
-                id: Date.now(),
-                titulo: titulo,
-                cuerpo: cuerpo,
-                tipo: tipo,
-                leida: false,
-                hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            };
-            localStorage.setItem('nueva_notificacion', JSON.stringify(notificacion));
-
-            if (Notification.permission === "granted") {
-                navigator.serviceWorker.ready.then(function(registration) {
-                    registration.showNotification(titulo, {
-                        body: cuerpo,
-                        icon: 'https://cdn-icons-png.flaticon.com/512/2966/2966486.png',
-                        vibrate: tipo === 'sos' ? [500, 200, 500] : [200, 100]
-                    });
-                });
-            }
-        }
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-                navigator.serviceWorker.register('sw.js').then(function(reg) {
-                    console.log('Service Worker registrado con éxito para alertas nativas');
-                    if (Notification.permission !== "granted") {
-                        Notification.requestPermission();
-                    }
-                });
-            });
-        }
-
-        function obtenerTurnoMedication() {
+        function obtenerTurno() {
             const hora = new Date().getHours();
             if (hora >= 6 && hora < 12) return "la Mañana";
             if (hora >= 12 && hora < 16) return "el Almuerzo";
@@ -174,69 +197,52 @@
             return "la Noche";
         }
 
-        function marcarMedicacion() {
-            const turno = obtenerTurnoMedication();
-            const textoAlerta = `Tomó la medicación de ${turno}`;
-            
-            localStorage.setItem('medicacion', textoAlerta);
-            localStorage.setItem('ultimaActualizacion', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
-            
-            dispararNotificacion("Remedios tomados ✓", `María registró la pastilla de ${turno}`, "med");
+        // --- ACCIONES DEL ADULTO MAYOR ---
+        window.marcarMedicacion = function () {
+            const turno = obtenerTurno();
+            set(r("medicacion"), { tomada: true, turno: turno, hora: ahora(), ts: Date.now() });
 
-            const btn = document.getElementById('btn-med-abuela');
-            const txt = document.getElementById('txt-med-abuela');
+            const btn = document.getElementById("btn-med-abuela");
+            const txt = document.getElementById("txt-med-abuela");
             btn.className = "w-full bg-gray-400 text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-inner cursor-not-allowed";
             txt.innerText = "MEDICACIÓN REGISTRADA ✓";
-            
-            alert(`¡Registrado! ${textoAlerta}`);
-            
             setTimeout(() => {
                 btn.className = "w-full bg-[#10b981] text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all";
                 txt.innerText = "YA TOMÉ MI MEDICACIÓN";
             }, 10000);
-        }
+        };
 
-        function cambiarAnimo(estadoAnimo) {
-            localStorage.setItem('animo', estadoAnimo);
-            localStorage.setItem('ultimaActualizacion', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
-            
-            const emoji = estadoAnimo === 'Bien' ? '😊' : '🤢';
-            dispararNotificacion("Actualización de ánimo " + emoji, `María avisó que se siente: ${estadoAnimo === 'Bien' ? 'Bien' : 'Mal'}`, "animo");
-            
-            alert('Estado de ánimo enviado a tu familia.');
-        }
+        window.cambiarAnimo = function (estadoAnimo) {
+            set(r("animo"), { estado: estadoAnimo, hora: ahora(), ts: Date.now() });
+            alert("Estado de ánimo enviado a tu familia.");
+        };
 
-        function activarSOS() {
-            localStorage.setItem('sos_active', 'true');
-            localStorage.removeItem('sos_respondido_por'); 
-            localStorage.setItem('ultimaActualizacion', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
-            
-            dispararNotificacion("🚨 URGENTE: ALERTA SOS", "María presionó el botón de auxilio.", "sos");
+        window.activarSOS = function () {
+            set(r("sos"), { activo: true, respondidoPor: "", hora: ahora(), ts: Date.now() });
+        };
 
-            alert('¡ALERTA DE EMERGENCIA ENVIADA A TU FAMILIA!');
-            actualizarBotonSOS();
-        }
+        window.simularVideollamada = function (mostrar) {
+            const modal = document.getElementById("modal-video");
+            if (mostrar) modal.classList.remove("hidden");
+            else modal.classList.add("hidden");
+            set(r("videollamada"), { activa: mostrar });
+        };
 
-        function simularVideollamada(mostrar) {
-            const modal = document.getElementById('modal-video');
-            if(mostrar) modal.classList.remove('hidden');
-            else modal.classList.add('hidden');
-        }
+        // --- RESPUESTA DEL FAMILIAR AL SOS ---
+        onValue(r("sos"), (snapshot) => {
+            const data = snapshot.val();
+            const btn = document.getElementById("btn-sos-abuela");
+            const txt = document.getElementById("txt-sos-abuela");
+            const icono = document.getElementById("icono-sos-abuela");
 
-        function actualizarBotonSOS() {
-            const sosActive = localStorage.getItem('sos_active');
-            const respondidoPor = localStorage.getItem('sos_respondido_por');
-            const btn = document.getElementById('btn-sos-abuela');
-            const txt = document.getElementById('txt-sos-abuela');
-            const icono = document.getElementById('icono-sos-abuela');
-
-            if (sosActive === 'true') {
-                if (respondidoPor) {
+            if (data && data.activo) {
+                if (data.respondidoPor) {
                     btn.className = "w-full bg-[#10b981] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg transition-all";
                     icono.className = "fas fa-check-circle text-xl";
-                    txt.innerText = `RESPONDIÓ: ${respondidoPor.toUpperCase()}`;
-                    btn.classList.remove('animate-pulse');
+                    txt.innerText = "RESPONDIÓ: " + data.respondidoPor.toUpperCase();
                 } else {
+                    btn.className = "w-full bg-[#ef4444] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg animate-pulse";
+                    icono.className = "fas fa-exclamation-triangle text-xl";
                     txt.innerText = "ESPERANDO FAMILIAR...";
                 }
             } else {
@@ -244,103 +250,7 @@
                 icono.className = "fas fa-exclamation-triangle text-xl";
                 txt.innerText = "NECESITO AYUDA (SOS)";
             }
-        }
-
-        window.onload = function() {
-            verificarEnlaceAbuelo();
-            setInterval(verificarEnlaceAbuelo, 2000);
-            setInterval(actualizarBotonSOS, 1000);
-            actualizarBotonSOS();
-        };
+        });
     </script>
-
-    <!-- Cargar Firebase SDK (Módulos Web) -->
-    <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
-    authDomain: "proyecto-acompana.firebaseapp.com",
-    projectId: "proyecto-acompana",
-    storageBucket: "proyecto-acompana.firebasestorage.app",
-    messagingSenderId: "943104433090",
-    appId: "1:943104433090:web:323496c14ba4a65ee4545b"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  // --- FUNCIONES DE SINCRONIZACIÓN FIREBASE EN TIEMPO REAL ---
-  window.marcarMedicacion = function() {
-    const turno = obtenerTurnoMedication();
-    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    
-    set(ref(db, 'acompana/medicacion'), {
-      tomada: true,
-      turno: turno,
-      hora: hora
-    });
-
-    const btn = document.getElementById('btn-med-abuela');
-    const txt = document.getElementById('txt-med-abuela');
-    btn.className = "w-full bg-gray-400 text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-inner cursor-not-allowed";
-    txt.innerText = "MEDICACIÓN REGISTRADA ✓";
-
-    setTimeout(() => {
-      btn.className = "w-full bg-[#10b981] text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-md hover:bg-[#0d9488] active:scale-95 transition-all";
-      txt.innerText = "YA TOMÉ MI MEDICACIÓN";
-    }, 10000);
-  };
-
-  window.cambiarAnimo = function(estadoAnimo) {
-    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    set(ref(db, 'acompana/animo'), {
-      estado: estadoAnimo,
-      hora: hora
-    });
-    alert('Estado de ánimo enviado a tu familia.');
-  };
-
-  window.activarSOS = function() {
-    const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    set(ref(db, 'acompana/sos'), {
-      activo: true,
-      respondidoPor: "",
-      hora: hora
-    });
-  };
-
-  window.simularVideollamada = function(mostrar) {
-    const modal = document.getElementById('modal-video');
-    if (mostrar) modal.classList.remove('hidden');
-    else modal.classList.add('hidden');
-
-    set(ref(db, 'acompana/videollamada'), {
-      activa: mostrar
-    });
-  };
-
-  // Escuchar respuesta del SOS enviada por el familiar
-  onValue(ref(db, 'acompana/sos'), (snapshot) => {
-    const data = snapshot.val();
-    const btn = document.getElementById('btn-sos-abuela');
-    const txt = document.getElementById('txt-sos-abuela');
-    const icono = document.getElementById('icono-sos-abuela');
-
-    if (data && data.activo) {
-      if (data.respondidoPor) {
-        btn.className = "w-full bg-[#10b981] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg transition-all";
-        icono.className = "fas fa-check-circle text-xl";
-        txt.innerText = `RESPONDIÓ: ${data.respondidoPor.toUpperCase()}`;
-        btn.classList.remove('animate-pulse');
-      } else {
-        txt.innerText = "ESPERANDO FAMILIAR...";
-      }
-    } else {
-      btn.className = "w-full bg-[#ef4444] text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2 shadow-lg hover:bg-[#dc2626] active:scale-95 transition-all animate-pulse";
-      icono.className = "fas fa-exclamation-triangle text-xl";
-      txt.innerText = "NECESITO AYUDA (SOS)";
-    }
-  });
-</script>
+</body>
+</html>

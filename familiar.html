@@ -9,13 +9,26 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-900 min-h-screen p-4 font-sans">
 
+    <!-- PANTALLA DE ENLACE: el familiar escribe el código que ve en el celu del adulto mayor -->
+    <div id="pantalla-enlace" class="fixed inset-0 bg-slate-100 dark:bg-slate-900 z-50 flex items-center justify-center p-4">
+        <form id="form-enlace" class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl shadow p-6 space-y-4">
+            <h1 class="text-2xl font-black text-slate-800 dark:text-white">Conectar con tu familiar</h1>
+            <p class="text-sm text-gray-500">Abrí Acompaña en el celu de tu familiar y escribí acá el código que aparece en pantalla.</p>
+            <input id="in-codigo" required maxlength="7" placeholder="ABC-123" autocomplete="off" class="w-full text-3xl font-mono uppercase tracking-widest text-center p-3 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white">
+            <input id="in-nombre" required maxlength="30" placeholder="Tu nombre (ej: Gonza)" class="w-full p-3 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white">
+            <input id="in-tel" type="tel" maxlength="20" placeholder="Tu teléfono (para el botón Llamar)" class="w-full p-3 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white">
+            <p id="error-enlace" class="hidden text-sm font-bold text-red-600"></p>
+            <button type="submit" class="w-full bg-blue-600 text-white font-black py-3 rounded-xl active:scale-95 transition-all">CONECTAR</button>
+        </form>
+    </div>
+
     <div class="max-w-md mx-auto space-y-4">
         
         <!-- Header -->
         <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow border border-gray-100 dark:border-slate-700 flex justify-between items-center">
             <div>
                 <h1 class="text-xl font-bold text-slate-800 dark:text-white">Panel de Control</h1>
-                <p class="text-xs text-gray-500">Cuidando a: <span class="font-bold text-blue-600">María</span></p>
+                <p class="text-xs text-gray-500">Cuidando a: <span class="nombre-abuelo font-bold text-blue-600">tu familiar</span> · <button onclick="desvincular()" class="underline">cambiar</button></p>
             </div>
             <span class="w-3 h-3 bg-emerald-500 rounded-full animate-ping"></span>
         </div>
@@ -26,7 +39,7 @@
                 <i class="fas fa-exclamation-triangle text-3xl"></i>
                 <div>
                     <h2 class="font-black text-lg">¡ALERTA DE EMERGENCIA!</h2>
-                    <p class="text-xs text-red-100">María presionó el botón SOS a las <span id="hora-sos">--:--</span></p>
+                    <p class="text-xs text-red-100"><span class="nombre-abuelo">Tu familiar</span> presionó el botón SOS a las <span id="hora-sos">--:--</span></p>
                 </div>
             </div>
             <button onclick="responderSOS()" class="w-full bg-white text-red-600 font-black py-2 rounded-xl shadow active:scale-95 transition-all">
@@ -40,7 +53,7 @@
                 <i class="fas fa-video text-2xl animate-pulse"></i>
                 <div>
                     <h3 class="font-bold">Videollamada Entrante</h3>
-                    <p class="text-xs text-blue-100">María te está llamando...</p>
+                    <p class="text-xs text-blue-100"><span class="nombre-abuelo">Tu familiar</span> te está llamando...</p>
                 </div>
             </div>
             <button onclick="cerrarLlamada()" class="bg-red-500 hover:bg-red-600 px-3 py-2 rounded-xl font-bold text-xs">
@@ -79,7 +92,7 @@
     <!-- Firebase SDK (Módulos Web) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
@@ -93,63 +106,105 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // Escuchar Medicación
-        onValue(ref(db, 'acompana/medicacion'), (snapshot) => {
-            const data = snapshot.val();
-            if (data && data.tomada) {
-                document.getElementById('txt-med').innerText = `Tomó la dosis de ${data.turno}`;
-                document.getElementById('hora-med').innerText = `Registrado a las ${data.hora}`;
-                document.getElementById('icon-med').className = "w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center";
-            }
-        });
-
-        // Escuchar Ánimo
-        onValue(ref(db, 'acompana/animo'), (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                document.getElementById('txt-animo').innerText = `Se siente: ${data.estado}`;
-                document.getElementById('hora-animo').innerText = `Actualizado a las ${data.hora}`;
-                document.getElementById('emoji-animo').innerText = data.estado === 'Bien' ? '😊' : '🤢';
-            }
-        });
-
-        // Escuchar SOS
-        onValue(ref(db, 'acompana/sos'), (snapshot) => {
-            const data = snapshot.val();
-            const cardSOS = document.getElementById('card-sos');
-            if (data && data.activo && !data.respondidoPor) {
-                cardSOS.classList.remove('hidden');
-                document.getElementById('hora-sos').innerText = data.hora;
-            } else {
-                cardSOS.classList.add('hidden');
-            }
-        });
-
-        // Escuchar Videollamada
-        onValue(ref(db, 'acompana/videollamada'), (snapshot) => {
-            const data = snapshot.val();
-            const cardVideo = document.getElementById('card-video');
-            if (data && data.activa) {
-                cardVideo.classList.remove('hidden');
-            } else {
-                cardVideo.classList.add('hidden');
-            }
-        });
-
-        // Acciones desde el familiar
-        window.responderSOS = function() {
-            set(ref(db, 'acompana/sos'), {
-                activo: true,
-                respondidoPor: "Familiar"
-            });
-            document.getElementById('card-sos').classList.add('hidden');
+        const normalizar = (c) => {
+            const limpio = c.toUpperCase().replace(/[^A-Z0-9]/g, "");
+            return limpio.length === 6 ? limpio.slice(0, 3) + "-" + limpio.slice(3) : "";
         };
 
-        window.cerrarLlamada = function() {
-            set(ref(db, 'acompana/videollamada'), {
-                activa: false
-            });
+        // --- ENLACE CON EL CÓDIGO DEL ADULTO MAYOR ---
+        document.getElementById("form-enlace").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const error = document.getElementById("error-enlace");
+            error.classList.add("hidden");
+            const codigo = normalizar(document.getElementById("in-codigo").value);
+            const nombre = document.getElementById("in-nombre").value.trim().slice(0, 30);
+            const telefono = document.getElementById("in-tel").value.trim().slice(0, 20);
+            if (!codigo) {
+                error.innerText = "El código tiene 6 letras y números, como ABC-123.";
+                error.classList.remove("hidden");
+                return;
+            }
+            const perfil = await get(ref(db, "familias/" + codigo + "/perfil"));
+            if (!perfil.exists()) {
+                error.innerText = "No encontramos ese código. Revisá que esté bien escrito.";
+                error.classList.remove("hidden");
+                return;
+            }
+            await set(ref(db, "familias/" + codigo + "/familiar"), { nombre, telefono, enlazado: Date.now() });
+            localStorage.setItem("acompana_codigo_familiar", codigo);
+            iniciar(codigo);
+        });
+
+        window.desvincular = function () {
+            if (!confirm("¿Querés conectar con otro código?")) return;
+            localStorage.removeItem("acompana_codigo_familiar");
+            location.reload();
         };
+
+        let codigoActual = null;
+
+        function iniciar(codigo) {
+            codigoActual = codigo;
+            document.getElementById("pantalla-enlace").classList.add("hidden");
+            const r = (sub) => ref(db, "familias/" + codigo + "/" + sub);
+
+            onValue(r("perfil"), (snap) => {
+                const p = snap.val() || {};
+                const nombre = p.nombre || "Tu familiar";
+                document.querySelectorAll(".nombre-abuelo").forEach(el => el.innerText = nombre);
+            });
+
+            onValue(r("medicacion"), (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.tomada) {
+                    document.getElementById("txt-med").innerText = "Tomó la dosis de " + data.turno;
+                    document.getElementById("hora-med").innerText = "Registrado a las " + data.hora;
+                    document.getElementById("icon-med").className = "w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center";
+                }
+            });
+
+            onValue(r("animo"), (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    document.getElementById("txt-animo").innerText = "Se siente: " + data.estado;
+                    document.getElementById("hora-animo").innerText = "Actualizado a las " + data.hora;
+                    document.getElementById("emoji-animo").innerText = data.estado === "Bien" ? "😊" : "🤢";
+                }
+            });
+
+            onValue(r("sos"), (snapshot) => {
+                const data = snapshot.val();
+                const cardSOS = document.getElementById("card-sos");
+                if (data && data.activo && !data.respondidoPor) {
+                    cardSOS.classList.remove("hidden");
+                    document.getElementById("hora-sos").innerText = data.hora;
+                } else {
+                    cardSOS.classList.add("hidden");
+                }
+            });
+
+            onValue(r("videollamada"), (snapshot) => {
+                const data = snapshot.val();
+                const cardVideo = document.getElementById("card-video");
+                if (data && data.activa) cardVideo.classList.remove("hidden");
+                else cardVideo.classList.add("hidden");
+            });
+        }
+
+        window.responderSOS = async function () {
+            if (!codigoActual) return;
+            const yo = (await get(ref(db, "familias/" + codigoActual + "/familiar/nombre"))).val() || "Familiar";
+            await update(ref(db, "familias/" + codigoActual + "/sos"), { activo: true, respondidoPor: yo });
+            document.getElementById("card-sos").classList.add("hidden");
+        };
+
+        window.cerrarLlamada = function () {
+            if (!codigoActual) return;
+            set(ref(db, "familias/" + codigoActual + "/videollamada"), { activa: false });
+        };
+
+        const guardado = localStorage.getItem("acompana_codigo_familiar");
+        if (guardado) iniciar(guardado);
     </script>
 </body>
 </html>
