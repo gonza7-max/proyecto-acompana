@@ -62,6 +62,7 @@
                 <i class="fas fa-pills text-3xl"></i>
                 <span id="txt-med-abuela" class="text-lg font-black tracking-wide text-center">YA TOMÉ MI MEDICACIÓN</span>
             </button>
+            <p id="proxima-pastilla" class="hidden text-center text-sm font-bold text-gray-600 dark:text-slate-300 mt-2"></p>
         </div>
 
         <!-- Estado de Ánimo -->
@@ -99,6 +100,18 @@
                 <i id="icono-sos-abuela" class="fas fa-exclamation-triangle text-xl"></i>
                 <span id="txt-sos-abuela" class="text-base font-black tracking-wider">NECESITO AYUDA (SOS)</span>
             </button>
+        </div>
+
+        <!-- Alarma de pastilla -->
+        <div id="alarma-pastilla" class="hidden absolute inset-0 bg-emerald-600 z-50 flex flex-col items-center justify-center p-8 text-white text-center">
+            <i class="fas fa-bell text-7xl animate-bounce mb-6"></i>
+            <p class="text-2xl font-bold mb-2">Es hora de tu pastilla</p>
+            <p id="alarma-nombre" class="text-4xl font-black mb-2"></p>
+            <p id="alarma-dosis" class="text-xl mb-10"></p>
+            <button onclick="confirmarAlarma()" class="w-full bg-white text-emerald-700 font-black text-2xl py-6 rounded-3xl shadow-lg active:scale-95 transition-all">
+                <i class="fas fa-check"></i> YA LA TOMÉ
+            </button>
+            <button onclick="posponerAlarma()" class="mt-4 text-white/90 underline text-lg">Recordarme en 10 minutos</button>
         </div>
 
         <!-- Modal Videollamada Oculta -->
@@ -226,6 +239,106 @@
             if (mostrar) modal.classList.remove("hidden");
             else modal.classList.add("hidden");
             set(r("videollamada"), { activa: mostrar });
+        };
+
+
+        // --- HORARIOS DE PASTILLAS Y RECORDATORIOS ---
+        const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+        const aMinutos = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+        const minutosAhora = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+        let remedios = {};
+        let tomasHoy = {};
+        let pospuestos = {};
+        let alarmaActual = null;
+        let fechaTomas = hoy();
+
+        onValue(r("remedios"), (snap) => { remedios = snap.val() || {}; revisarPastillas(); });
+        function escucharTomas() {
+            onValue(r("tomas/" + fechaTomas), (snap) => { tomasHoy = snap.val() || {}; revisarPastillas(); });
+        }
+        escucharTomas();
+
+        function sonar() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [0, 0.4, 0.8].forEach((t) => {
+                    const o = ctx.createOscillator(); const g = ctx.createGain();
+                    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+                    g.gain.setValueAtTime(0.3, ctx.currentTime + t);
+                    o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.25);
+                });
+            } catch (e) {}
+            if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+        }
+
+        function mostrarAlarma(id, rem) {
+            alarmaActual = id;
+            document.getElementById("alarma-nombre").innerText = rem.nombre;
+            document.getElementById("alarma-dosis").innerText = rem.dosis || "";
+            document.getElementById("alarma-pastilla").classList.remove("hidden");
+            sonar();
+            if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+                navigator.serviceWorker.ready.then((reg) => reg.showNotification("Hora de tu pastilla", { body: rem.nombre + (rem.dosis ? " · " + rem.dosis : ""), vibrate: [400, 200, 400] }));
+            }
+        }
+
+        function registrarToma(id) {
+            const rem = remedios[id];
+            if (!rem) return;
+            set(r("tomas/" + fechaTomas + "/" + id), { hora: ahora(), ts: Date.now(), nombre: rem.nombre });
+            set(r("medicacion"), { tomada: true, turno: rem.nombre, hora: ahora(), ts: Date.now() });
+        }
+
+        window.confirmarAlarma = function () {
+            if (alarmaActual) registrarToma(alarmaActual);
+            alarmaActual = null;
+            document.getElementById("alarma-pastilla").classList.add("hidden");
+        };
+
+        window.posponerAlarma = function () {
+            if (alarmaActual) pospuestos[alarmaActual] = minutosAhora() + 10;
+            alarmaActual = null;
+            document.getElementById("alarma-pastilla").classList.add("hidden");
+        };
+
+        function revisarPastillas() {
+            if (hoy() !== fechaTomas) { fechaTomas = hoy(); tomasHoy = {}; pospuestos = {}; escucharTomas(); }
+            const ahoraMin = minutosAhora();
+            const lista = Object.entries(remedios).sort((a, b) => aMinutos(a[1].hora) - aMinutos(b[1].hora));
+            const proxima = lista.find(([id, rem]) => !tomasHoy[id] && aMinutos(rem.hora) >= ahoraMin);
+            const etiqueta = document.getElementById("proxima-pastilla");
+            if (proxima) {
+                etiqueta.innerText = "Próxima pastilla: " + proxima[1].nombre + " a las " + proxima[1].hora;
+                etiqueta.classList.remove("hidden");
+            } else if (lista.length) {
+                etiqueta.innerText = "¡Ya tomaste todas las pastillas de hoy!";
+                etiqueta.classList.toggle("hidden", lista.some(([id]) => !tomasHoy[id]));
+            } else {
+                etiqueta.classList.add("hidden");
+            }
+            if (alarmaActual) return;
+            // Suena desde la hora indicada y hasta 2 horas después, si todavía no la tomó.
+            const debida = lista.find(([id, rem]) => {
+                const m = aMinutos(rem.hora);
+                return !tomasHoy[id] && ahoraMin >= m && ahoraMin <= m + 120 && (!pospuestos[id] || ahoraMin >= pospuestos[id]);
+            });
+            if (debida) mostrarAlarma(debida[0], debida[1]);
+        }
+        setInterval(revisarPastillas, 30000);
+        if ("Notification" in window && Notification.permission === "default") {
+            document.addEventListener("click", () => Notification.requestPermission(), { once: true });
+        }
+
+        // El botón grande marca la pastilla pendiente más cercana a esta hora.
+        const marcarSimple = window.marcarMedicacion;
+        window.marcarMedicacion = function () {
+            const ahoraMin = minutosAhora();
+            const pendientes = Object.entries(remedios).filter(([id]) => !tomasHoy[id]);
+            if (pendientes.length) {
+                pendientes.sort((a, b) => Math.abs(aMinutos(a[1].hora) - ahoraMin) - Math.abs(aMinutos(b[1].hora) - ahoraMin));
+                registrarToma(pendientes[0][0]);
+            }
+            marcarSimple();
         };
 
         // --- RESPUESTA DEL FAMILIAR AL SOS ---

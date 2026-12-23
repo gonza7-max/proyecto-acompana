@@ -75,6 +75,20 @@
             </div>
         </div>
 
+        <!-- Pastillas del día -->
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow border border-gray-100 dark:border-slate-700">
+            <h2 class="text-xs font-bold uppercase text-gray-400 mb-3">Pastillas de hoy</h2>
+            <ul id="lista-pastillas" class="space-y-2 mb-4">
+                <li class="text-sm text-gray-400">Todavía no cargaste pastillas.</li>
+            </ul>
+            <form id="form-pastilla" class="grid grid-cols-6 gap-2">
+                <input id="in-pastilla" required maxlength="40" placeholder="Pastilla (ej: Enalapril)" class="col-span-6 p-2 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white text-sm">
+                <input id="in-dosis" maxlength="30" placeholder="Dosis (ej: 1 comprimido)" class="col-span-3 p-2 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white text-sm">
+                <input id="in-hora" type="time" required class="col-span-3 p-2 rounded-xl border-2 border-gray-200 dark:bg-slate-700 dark:text-white text-sm">
+                <button type="submit" class="col-span-6 bg-emerald-600 text-white font-bold py-2 rounded-xl active:scale-95 transition-all text-sm"><i class="fas fa-plus"></i> Agregar horario</button>
+            </form>
+        </div>
+
         <!-- Monitoreo Ánimo -->
         <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow border border-gray-100 dark:border-slate-700">
             <h2 class="text-xs font-bold uppercase text-gray-400 mb-2">Estado de Ánimo</h2>
@@ -92,7 +106,7 @@
     <!-- Firebase SDK (Módulos Web) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, get, set, update, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBV0-2ej-UVDK1jkuVaag93LycOs6rdx9c",
@@ -154,6 +168,33 @@
                 document.querySelectorAll(".nombre-abuelo").forEach(el => el.innerText = nombre);
             });
 
+
+            // --- PASTILLAS: horarios y estado de hoy ---
+            let remedios = {}, tomas = {};
+            const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+            const aMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+            const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+            function pintarPastillas() {
+                const ul = document.getElementById("lista-pastillas");
+                const lista = Object.entries(remedios).sort((a, b) => aMin(a[1].hora) - aMin(b[1].hora));
+                if (!lista.length) { ul.innerHTML = '<li class="text-sm text-gray-400">Todavía no cargaste pastillas.</li>'; return; }
+                const d = new Date(); const ahoraMin = d.getHours() * 60 + d.getMinutes();
+                ul.innerHTML = lista.map(([id, rem]) => {
+                    const t = tomas[id];
+                    let estado, color;
+                    if (t) { estado = "Tomada " + esc(t.hora); color = "text-emerald-600"; }
+                    else if (ahoraMin > aMin(rem.hora) + 30) { estado = "Atrasada"; color = "text-red-600"; }
+                    else { estado = "Pendiente"; color = "text-gray-400"; }
+                    return '<li class="flex items-center justify-between gap-2 text-sm">' +
+                        '<span class="font-bold text-slate-700 dark:text-slate-200">' + esc(rem.hora) + ' · ' + esc(rem.nombre) + (rem.dosis ? ' <span class="font-normal text-gray-400">(' + esc(rem.dosis) + ')</span>' : '') + '</span>' +
+                        '<span class="flex items-center gap-3"><span class="font-bold ' + color + '">' + estado + '</span>' +
+                        '<button onclick="borrarPastilla(\'' + id + '\')" class="text-gray-300 hover:text-red-500"><i class="fas fa-trash"></i></button></span></li>';
+                }).join("");
+            }
+            onValue(r("remedios"), (snap) => { remedios = snap.val() || {}; pintarPastillas(); });
+            onValue(r("tomas/" + hoy()), (snap) => { tomas = snap.val() || {}; pintarPastillas(); });
+            setInterval(pintarPastillas, 60000);
+
             onValue(r("medicacion"), (snapshot) => {
                 const data = snapshot.val();
                 if (data && data.tomada) {
@@ -196,6 +237,22 @@
             const yo = (await get(ref(db, "familias/" + codigoActual + "/familiar/nombre"))).val() || "Familiar";
             await update(ref(db, "familias/" + codigoActual + "/sos"), { activo: true, respondidoPor: yo });
             document.getElementById("card-sos").classList.add("hidden");
+        };
+
+        document.getElementById("form-pastilla").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!codigoActual) return;
+            const nombre = document.getElementById("in-pastilla").value.trim().slice(0, 40);
+            const dosis = document.getElementById("in-dosis").value.trim().slice(0, 30);
+            const hora = document.getElementById("in-hora").value;
+            if (!nombre || !hora) return;
+            push(ref(db, "familias/" + codigoActual + "/remedios"), { nombre, dosis, hora });
+            e.target.reset();
+        });
+
+        window.borrarPastilla = function (id) {
+            if (!codigoActual || !confirm("¿Borrar este horario?")) return;
+            remove(ref(db, "familias/" + codigoActual + "/remedios/" + id));
         };
 
         window.cerrarLlamada = function () {
